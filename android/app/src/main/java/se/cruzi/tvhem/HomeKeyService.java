@@ -64,6 +64,7 @@ public class HomeKeyService extends AccessibilityService {
 
     /* ---- screensaver: after N seconds without a key press, and only when nothing plays ---- */
     static volatile long lastInput = System.currentTimeMillis();
+    private long lastPlaying;
     static void touch() { lastInput = System.currentTimeMillis(); }
     static int saverSec(android.content.Context c) { return c.getSharedPreferences("hem", MODE_PRIVATE).getInt("saverSec", 30); }
     private final Runnable idle = new Runnable() {
@@ -72,8 +73,11 @@ public class HomeKeyService extends AccessibilityService {
             int sec = saverSec(HomeKeyService.this);
             if (sec <= 0 || SaverActivity.showing || pending != null) return;
             long now = System.currentTimeMillis();
-            if (now - lastInput < sec * 1000L || now - requestAt < 90000) return;
-            if (somethingPlays()) { return; }
+            // watched on every tick, not only once the remote has been idle: a short gap (an ad ending, the next
+            // video loading, buffering) must not count as "nothing plays"
+            if (somethingPlays()) { lastPlaying = now; return; }
+            long quiet = Math.max(sec * 1000L, now - lastPlaying < 600000 ? 120000 : 0); // after watching: at least 2 min of real silence
+            if (now - lastInput < sec * 1000L || now - lastPlaying < quiet || now - requestAt < 90000) return;
             android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null && !pm.isInteractive()) return;
             Log.d(TAG, "skärmsläckare efter " + sec + " s");
@@ -91,7 +95,10 @@ public class HomeKeyService extends AccessibilityService {
             android.media.session.MediaSessionManager msm = (android.media.session.MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
             for (android.media.session.MediaController mc : msm.getActiveSessions(new android.content.ComponentName(this, MediaListener.class))) {
                 android.media.session.PlaybackState st = mc.getPlaybackState();
-                if (st != null && st.getState() == android.media.session.PlaybackState.STATE_PLAYING) return true;
+                int ps = st == null ? 0 : st.getState();
+                if (ps == android.media.session.PlaybackState.STATE_PLAYING || ps == android.media.session.PlaybackState.STATE_BUFFERING
+                    || ps == android.media.session.PlaybackState.STATE_CONNECTING || ps == android.media.session.PlaybackState.STATE_SKIPPING_TO_NEXT
+                    || ps == android.media.session.PlaybackState.STATE_FAST_FORWARDING || ps == android.media.session.PlaybackState.STATE_REWINDING) return true;
             }
         } catch (Exception ignored) {}
         String c = fgCls == null ? "" : fgCls;
