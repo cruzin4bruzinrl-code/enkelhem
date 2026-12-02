@@ -8,6 +8,16 @@ adb -s "$ADDR" get-state >/dev/null 2>&1 || { printf '\033[31mInte ansluten till
 S(){ adb -s "$ADDR" shell "$@" </dev/null 2>&1 | tr -d '\r'; }
 ABI=$(S getprop ro.product.cpu.abi)
 echo "Box: $ADDR ($ABI)"
+# 1st choice: the F-Droid build – same app, but without crash reporting (Firebase/Crashlytics), without self-update and without any analytics
+VC=$(curl -fsSL https://f-droid.org/api/v1/packages/app.smarttube.fdroid 2>/dev/null | grep -oE '"suggestedVersionCode": *[0-9]+' | grep -oE '[0-9]+$')
+if [ -n "$VC" ] && curl -fsSL -o $PREFIX/tmp/smarttube.apk "https://f-droid.org/repo/app.smarttube.fdroid_$VC.apk"; then
+  echo "Hämtade F-Droid-versionen (utan spårning) $VC"
+  # the stable build (with Crashlytics) goes, so only the clean one is left
+  S pm list packages | grep -oE 'com\.(liskovsoft|teamsmart)[^ ]*smarttube[^ ]*' | while read p; do S pm uninstall "$p" >/dev/null; done
+  adb -s "$ADDR" install -r $PREFIX/tmp/smarttube.apk </dev/null | tail -1
+  S pm list packages | grep -q app.smarttube.fdroid && { printf '\033[32m✓ SmartTube (F-Droid, utan spårare) installerad.\033[0m YouTube-knappen i Hem öppnar den nu.\n'; exit 0; }
+fi
+echo "F-Droid gick inte – tar versionen från GitHub"
 J=$(curl -fsSL https://api.github.com/repos/yuliskov/SmartTube/releases/latest) || { echo "Kunde inte nå GitHub"; exit 1; }
 URLS=$(echo "$J" | grep -oE '"browser_download_url": *"[^"]+\.apk"' | cut -d'"' -f4)
 case "$ABI" in arm64*) PREF="arm64";; *) PREF="armeabi";; esac
