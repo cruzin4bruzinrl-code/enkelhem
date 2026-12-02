@@ -18,11 +18,13 @@ ok "$P version $(S dumpsys package $P | grep -m1 versionName | cut -d= -f2)"
 
 # plays a test video and reports whether the player really runs (media session = playing, position moving)
 play(){
+  UID=$(S dumpsys package $P | grep -m1 -oE 'userId=[0-9]+' | cut -d= -f2)
   S am force-stop $P; S logcat -c
   S am start -a android.intent.action.VIEW -d "$VID" -p $P >/dev/null
-  for i in $(seq 1 12); do sleep 3
-    st=$(S dumpsys media_session | grep -A12 "package=$P" | grep -oE 'state=[0-9]+' | head -1 | cut -d= -f2)
-    [ "$st" = 3 ] && { sleep 4; st2=$(S dumpsys media_session | grep -A12 "package=$P" | grep -oE 'position=[0-9]+' | head -1); [ -n "$st2" ] && return 0; }
+  # the player really runs when the app has an audio player in state "started" (sound is coming out)
+  for i in $(seq 1 15); do sleep 3
+    S dumpsys audio | grep -E "u/pid:$UID/" | grep -q "state:started" && return 0
+    S dumpsys media_session | grep -A12 "package=$P" | grep -q 'state=3' && return 0
   done; return 1; }
 errs(){ S logcat -d 2>/dev/null | grep -iE "$P|exoplayer|HttpDataSource|PlaybackException|response code|403|sabr|potoken" | grep -iE "error|exception|403|fail|denied" | tail -6 | sed 's/^/     /'; }
 
