@@ -370,7 +370,7 @@ body.gridon #home{opacity:0;transform:scale(.97);}
 
 <script>
 "use strict";
-const VERSION="43";
+const VERSION="43.1";
 let saverOn=false,sT=0,iT=0,sCur=null;
 const B=window.OceanBridge;
 const $=id=>document.getElementById(id);
@@ -609,8 +609,7 @@ const GLYPH={
 const BRAND=[[/youtube|smarttube/i,"#ff2a3a"],[/disney/i,"#1f3c9c"],[/spotify/i,"#121212"],[/prime|amazon/i,"#1aa8e8"],[/stremio/i,"#7b5cff"],
  [/svt/i,"#2fbf6a"],[/tv4/i,"#ff2e4d"],[/pluto/i,"#f5c400"],[/play butik|vending/i,"#3ddc84"],[/max|hbo/i,"#3a5bff"],[/vlc/i,"#ff8800"],[/browse|bro\b/i,"#3ea6ff"]];
 function brand(a){const s=a.label+" "+a.pkg;for(const[r,c]of BRAND)if(r.test(s))return c;return null;}
-/* SmartTube (no ads) first when it is on the box, otherwise the official YouTube app */
-function ytApp(){return find(/smarttube/i)||byPkg("com.google.android.youtube.tv")||APPS.find(a=>/youtube/i.test(a.label)&&!/music|kids|smarttube/i.test(a.label+a.pkg))||find(/smarttube/i);}
+function ytApp(){return byPkg("com.google.android.youtube.tv")||APPS.find(a=>/youtube/i.test(a.label)&&!/music|kids|smarttube/i.test(a.label+a.pkg))||find(/smarttube/i);}
 const DESC=[[/youtube|smarttube/i,"Videor och klipp"],[/disney/i,"Filmer och serier"],[/spotify/i,"Musik och poddar"],[/prime|amazon/i,"Filmer och serier"],
  [/stremio/i,"Filmer och serier"],[/svt/i,"SVT Play"],[/tv4/i,"TV4 Play"],[/pluto/i,"Gratis tv-kanaler"],[/vending|play butik/i,"Hämta appar"],[/browse|bro\b/i,"Webbläsare"]];
 function desc(a){const s=a.label+" "+a.pkg;for(const[r,d]of DESC)if(r.test(s))return d;return "Öppna appen";}
