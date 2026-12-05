@@ -59,7 +59,7 @@ body.saving #saver{background:transparent;}
 @keyframes rpulse{to{opacity:.45;}}
 #mw .hint2{position:absolute;left:0;right:0;top:100%;margin-top:12px;text-align:center;font-size:20px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;}
 #mw.focus .hint2{opacity:.9;}
-#sheet{position:absolute;right:80px;top:148px;width:760px;padding:28px 38px 26px;border-radius:40px;background:rgba(250,247,250,.94);
+#sheet{position:absolute;right:80px;top:200px;width:760px;padding:28px 38px 26px;border-radius:40px;background:rgba(250,247,250,.94);
   border:1.5px solid rgba(255,255,255,.8);color:#16181d;box-shadow:0 40px 90px rgba(30,25,40,.35);transform-origin:calc(100% - 140px) -20px;
   opacity:0;transform:translateY(-18px) scale(.9);transition:opacity .25s ease,transform .4s var(--ease);pointer-events:none;}
 #sheet.on{opacity:1;transform:none;}
@@ -227,6 +227,17 @@ body.see #sheet.wide .nr b{font-size:36px;}body.see #sheet.wide .nr small{font-s
 .art p{font-size:32px;line-height:1.5;margin-bottom:20px;font-weight:500;}.art p.ld{opacity:.5;}
 body.see .art p{font-size:36px;font-weight:600;}body.see .art h3{font-size:48px;}
 :root{--ring:0 0 0 5px #fff,0 0 0 11px #1a3dbd;}
+/* 10-foot legibility floor (tvOS HIG: large type read from across the room): nothing below 22px or 0.75 opacity */
+.nr small{font-size:22px!important;opacity:.75!important;}
+.sgrid span{font-size:22px;opacity:.75;}
+.shint{font-size:22px;opacity:.75;}
+.lc .ls{font-size:24px;opacity:.9;}
+.lc .lv,.lc .lapp{font-size:20px;opacity:1;}
+.lhint{font-size:24px;opacity:.8;}
+#grid .hint{font-size:24px;}
+body.see .lc .ln{font-size:46px;}body.see .lc .ls{font-size:28px;font-weight:600;}body.see .lhint{font-size:28px;opacity:.95;}
+body.see .shint{font-size:26px;opacity:.9;}body.see .sgrid span{font-size:26px;opacity:.9;}
+body.see #grid .gw .rc{font-size:36px;}body.see #grid .hint{font-size:28px;opacity:.95;}
 /* top */
 /* cards (Alla appar) */
 .rc{width:262px;height:164px;border-radius:22px;overflow:hidden;position:relative;display:grid;place-items:center;
@@ -375,7 +386,7 @@ body.gridon #home{opacity:0;transform:scale(.97);}
 
 <script>
 "use strict";
-const VERSION="44";
+const VERSION="44.1";
 let saverOn=false,sT=0,iT=0,sCur=null;
 const B=window.OceanBridge;
 const $=id=>document.getElementById(id);
@@ -833,7 +844,7 @@ function fillLive(){
   $("ltabs").style.display=LIVE.length>1?"":"none";
   $("ltabs").innerHTML=LIVE.map((t,i)=>`<div class="ltab${i===lt?" sel":""}">${t.tab}</div>`).join("");
   $("lgrid").innerHTML=LIVE[lt].ch.map(c=>`<div class="lc" style="background:linear-gradient(150deg,${c.c},${shade(c.c,-45)})"><div class="lv">LIVE</div>
-      ${c.k==="telia"?'<div class="lapp">Via Telia</div>':""}<div class="ln">${c.n}</div><div class="ls"${c.k==="svt"?` data-epg="${c.u}"`:""}>${epgText(c)}</div></div>`).join("");
+      ${c.k==="telia"?'<div class="lapp">Via Telia</div>':""}<div class="ln"${c.n.length>12?' style="font-size:'+(c.n.length>15?30:34)+'px"':""}>${c.n}</div><div class="ls"${c.k==="svt"?` data-epg="${c.u}"`:""}>${epgText(c)}</div></div>`).join("");
   LIVE[lt].ch.forEach(c=>{if(c.k==="svt"&&B&&B.fetchText&&!(EPG[c.u]&&Date.now()-EPG[c.u].at<3e5))B.fetchText("https://api.svt.se/video/"+c.u,"epg:"+c.u);});
   $("lhint").textContent="OK startar kanalen · Bakåt stänger";
   lOff=0;$("lgrid").style.transform="";
