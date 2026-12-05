@@ -699,6 +699,10 @@ public class HomeActivity extends Activity {
         @JavascriptInterface
         public void saverBg(String suf) { getSharedPreferences("hem", MODE_PRIVATE).edit().putString("bgSuf", suf == null ? "" : suf).apply(); }
 
+        /** The page is showing something to read (weather, news, a list): no screensaver meanwhile. */
+        @JavascriptInterface
+        public void keepAwake() { HomeKeyService.touch(); }
+
         @JavascriptInterface
         public int musicTunes() { return Ambient.NONE; } // 8 = this app also has the YouTube stream
 
